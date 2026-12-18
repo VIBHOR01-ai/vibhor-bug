@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vaultline Secure Verification</title>
+<style>
+:root{--bg:#f3f5f2;--card:#fff;--ink:#14231f;--mut:#5b6b66;--ac:#0b6b57;--ac2:#e4572e;--ln:#d5ddd8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--card:#172622;--ink:#e8f1ed;--mut:#9bb0a8;--ac:#3fc3a0;--ac2:#ff7a55;--ln:#2b413a}}
+:root[data-theme="dark"]{--bg:#0f1a17;--card:#172622;--ink:#e8f1ed;--mut:#9bb0a8;--ac:#3fc3a0;--ac2:#ff7a55;--ln:#2b413a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+h1,h2{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em;line-height:1.15;margin:0 0 .5rem}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--ln)}
+.logo{font:700 20px Georgia,serif;cursor:pointer;user-select:none;display:flex;gap:8px;align-items:center}
+#shield{font-size:22px;cursor:pointer;background:none;border:0}
+.hr{display:flex;gap:10px;align-items:center}
+.ib{background:none;border:1px solid var(--ln);border-radius:8px;padding:6px 10px;color:var(--ink);cursor:pointer;font-size:16px}
+#rage{padding:10px 18px;border-bottom:1px solid var(--ln);font-size:13px}
+#rbar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden;margin-top:4px}
+#rfill{height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s}
+main{max-width:560px;margin:0 auto;padding:22px 18px 160px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:22px}
+.btn{font:600 16px inherit;font-family:inherit;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--ln)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.opt{border:2px solid var(--ln);border-radius:10px;padding:14px 10px;background:none;color:var(--ink);cursor:pointer;font:inherit;min-height:64px;text-align:center}
+.opt.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.msg{margin-top:12px;color:var(--mut);min-height:1.5em}
+.bar{height:16px;border-radius:8px;background:var(--ln);overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:var(--ac)}
+.otp{font:700 34px ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center;padding:12px;border:2px dashed var(--ln);border-radius:10px}
+input{font:inherit;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+#arena{position:relative;height:150px;border:1px dashed var(--ln);border-radius:10px;margin-top:12px}
+#arena .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:left .3s,top .3s}
+#toasts{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:50}
+.toast{background:var(--ac2);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;max-width:90vw;box-shadow:0 6px 20px #0004}
+#bot{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100vw - 24px));background:var(--card);border:1px solid var(--ln);border-radius:14px;z-index:40;box-shadow:0 8px 24px #0003}
+#bot b{display:block;padding:8px 12px;font:700 13px ui-monospace,monospace;color:var(--ac);cursor:pointer}
+#botlog{padding:0 12px 8px;font-size:14px;max-height:110px;overflow:auto}
+#botlog p{margin:4px 0}#botlog .me{color:var(--mut);text-align:right}
+#bot .row{margin:0;padding:0 10px 10px}#bot .row button{font-size:12px;padding:6px 8px;border-radius:8px;border:1px solid var(--ln);background:none;color:var(--ink);cursor:pointer}
+#bot.min #botlog,#bot.min .row{display:none}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
+.modal .card{max-width:420px;width:100%}
+.cf{position:fixed;top:-10px;width:10px;height:14px;z-index:70;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.reduce *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+canvas{max-width:100%;border-radius:10px;border:1px solid var(--ln)}
+label.sw{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--ln)}
+</style>
+</head>
+<body>
+<header><div class="logo" id="logo">Vaultline</div><div class="hr"><button id="shield" aria-label="Security shield">🛡️</button><button class="ib" id="gear" aria-label="Settings">⚙️</button></div></header>
+<div id="rage"><span id="rlab"></span><div id="rbar"><div id="rfill"></div></div></div>
+<main id="app" aria-live="polite"></main>
+<div id="toasts"></div>
+<div id="bot"><b id="bothead">SECURITY_BOT.exe ▾</b><div id="botlog"></div><div class="row" id="botopts"></div></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const rm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('reduce');
+const S={name:'Player',att:0,fails:0,rage:0,done:0,ach:new Set(),t0:Date.now(),chaos:false,unlockedChaos:false,stage:0,xtra:false,dramatic:false,logo:0,shield:0,timers:[]};
+const later=(f,ms)=>{const t=setTimeout(f,ms);S.timers.push(t);return t};
+const clearT=()=>{S.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});S.timers=[]};
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),3200)}
+function say(m){const l=$('#botlog'),p=document.createElement('p');p.textContent='> '+m;l.append(p);l.scrollTop=1e9;$('#bot').classList.remove('min')}
+function ach(n){if(!S.ach.has(n)){S.ach.add(n);toast('🏆 Achievement: '+n)}}
+const LABS=[[20,'Calm human'],[40,'Slightly confused'],[60,'Questioning life decisions'],[80,'Professionally irritated'],[99,'Certified OTP survivor'],[100,'LEGENDARY PATIENCE FAILURE']];
+function rage(n){S.rage=Math.min(100,S.rage+n);$('#rfill').style.width=S.rage+'%';const l=LABS.find(x=>S.rage<=x[0])||LABS[5];$('#rlab').textContent='YOUR CURRENT PATIENCE LEVEL: '+S.rage+'% — '+(S.rage>=100?LABS[5][1]:l[1])}
+rage(0);
+function fail(){S.fails++;S.att++;rage(6);const c=S.fails;say(c==1?'Understandable. Happens to the best of us.':c==3?'Should I call someone?':R(['Again? Bold.','Statistically, you should have it by now.']));app.firstChild&&app.firstChild.classList.add('shake');setTimeout(()=>app.firstChild&&app.firstChild.classList.remove('shake'),400)}
+const done=()=>{S.done++;rage(4)};
+const set=h=>{app.innerHTML='<div class="card">'+h+'</div>'};
+/* stages */
+const welcome=()=>{set(`<h1>Verify it's you</h1><p>Vaultline protects your account with bank-grade verification. This takes about a minute.</p><label>Your name<input id="nm" placeholder="Player" maxlength="24" autocomplete="off"></label><div class="row"><button class="btn" id="go">Start verification</button></div>`);
+ later(()=>toast('Still on the welcome screen? Bold strategy.'),8000);later(()=>{ach('WHY ARE YOU STILL HERE?');say('Why are you still here?')},24000);
+ $('#go').onclick=()=>{S.name=($('#nm').value.trim()||'Player');S.t0=Date.now();say('Welcome, '+S.name+'. I am watching.');next()}};
+const progress=()=>{set(`<h2>Verifying…</h2><div class="bar"><i id="pb"></i></div><div class="msg" id="pm">Starting…</div>`);
+ let p=0;const M=['Verifying your existence…','Checking whether you are emotionally stable…','Consulting senior verification management…','Waiting for approval from an intern…','Your verification is being discussed in a meeting.'];
+ const iv=setInterval(()=>{p+=p<70?3:p<94?.8:.25;if(p>=99){p=99;clearInterval(iv);say("Don't celebrate yet.");$('#pm').textContent='99%…';later(()=>{$('#pm').textContent='Verification complete!';later(()=>{$('#pm').textContent='Actually, we forgot something.';rage(5);later(next,1400)},1100)},2600)}
+  $('#pb').style.width=p+'%';if(p>=94&&p<94.5)$('#pm').textContent='Almost there!';else if(p<94)$('#pm').textContent=M[Math.min(4,Math.floor(p/19))]},60);S.timers.push(iv)};
+const button=()=>{const L=['CONTINUE','WAIT','NOT YET','ARE YOU SURE?','NICE TRY','PLEASE STOP','CONTINUE (PROBABLY)'];const Q=["You're really committed to this, aren't you?","Your cursor needs therapy.","Have you considered giving up?","Security has noticed your determination."];
+ set(`<h2>One quick confirmation</h2><p>Press continue to proceed.</p><div id="arena"><button class="btn" id="cb">CONTINUE</button></div><div class="msg" id="bm"></div>`);
+ const b=$('#cb');let n=0,lock=false;const need=6+(S.chaos?3:0);
+ const mv=()=>{if(rm())return;b.style.left=(20+Math.random()*60)+'%';b.style.top=(25+Math.random()*50)+'%'};
+ b.onmouseenter=()=>{if(Math.random()<.4)b.textContent=R(L)};b.onfocus=b.onmouseenter;
+ b.onclick=()=>{if(lock)return;n++;rage(3);$('#bm').textContent=R(Q);
+  if(n>=need){b.textContent='FINE. GO.';b.onclick=()=>{done();next()};return}
+  b.textContent=R(L);mv();
+  if(Math.random()<.3){lock=true;b.disabled=true;$('#bm').textContent=R(['Button is stretching. Back in 1.5s.','Button is on a mandatory break.','Button is reviewing your attitude.']);later(()=>{b.disabled=false;lock=false},1500)}}};
+const CAP=[{q:"Select all images containing things that waste engineering students' time.",c:['Unnecessary PPT redesign','Group meetings without outcomes','Random attendance announcements','Last-minute assignment changes','Actually studying'],ok:[0,1,2,3],e:'Studying is not a waste. Allegedly.'},
+ {q:'Select the image that contains absolutely no problems.',c:['Printer with “PC LOAD LETTER”','Cat asleep on a warm laptop','Wi-Fi: connected, no internet','Exam in 8 minutes, notes at home','Fire alarm during demo'],ok:[1],e:'Only the cat has solved life.'},
+ {q:'Select all squares that contain your motivation.',c:['Deadline in 2 hours','Free snacks','Alarm snoozed ×9','Friend saying “just 5 minutes”','Coffee','Empty folder named FINAL_v7'],ok:[0,1,4],e:'Motivation is fear, snacks and caffeine.'},
+ {q:'Bonus (chaos): select all traffic lights.',c:['A traffic light','A very tall banana','A red balloon','Another traffic light'],ok:[0,3],e:'Bananas have no authority.'}];
+const captcha=(r=0)=>{const rounds=S.chaos?4:3;if(r>=rounds){say('That was suspiciously competent.');return next()}
+ const d=CAP[r];set(`<h2>Round ${r+1}/${rounds}</h2><p>${d.q}</p><div class="grid">${d.c.map((x,i)=>`<button class="opt" data-i="${i}" aria-pressed="false">${x}</button>`).join('')}</div><div class="row"><button class="btn" id="ck">Check</button></div><div class="msg" id="cm"></div>`);
+ const sel=new Set();document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const i=+o.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);o.classList.toggle('on');o.setAttribute('aria-pressed',sel.has(i))});
+ $('#ck').onclick=()=>{const ok=d.ok.length==sel.size&&d.ok.every(i=>sel.has(i));if(ok){done();captcha(r+1)}else{fail();const miss=d.ok.filter(i=>!sel.has(i)).length,extra=[...sel].filter(i=>!d.ok.includes(i)).length;$('#cm').textContent=(miss?`Missed ${miss}. `:'')+(extra?`${extra} wrong pick${extra>1?'s':''}. `:'')+d.e+' Try again.'}}};
+const otp=()=>{const code=String(Math.floor(100000+Math.random()*900000));let sh=0,ch=3;
+ set(`<h2>Enter your one-time code</h2><p class="msg" id="hint">Hint: it is definitely 000000. (This hint lies. Your real code is below.)</p><div class="otp" id="od">${code}</div><div class="msg" id="om">Your real code: <b>${code}</b> — tap “Reveal” any time.</div><input id="oi" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="OTP"><div class="row"><button class="btn" id="ov">Verify</button><button class="btn alt" id="orv">Reveal / reset</button><button class="btn alt" id="och">Change instructions (${ch})</button></div><div class="msg" id="oe"></div>`);
+ const od=$('#od');const iv=setInterval(()=>{if(sh<(S.chaos?6:3)&&!rm()){sh++;od.textContent=code.split('').sort(()=>Math.random()-.5).join('');$('#om').textContent='Digits shuffled. Reveal shows the real order.'}},4000);S.timers.push(iv);
+ $('#orv').onclick=()=>{od.textContent=code;$('#oi').value=code;$('#om').innerHTML='Real code: <b>'+code+'</b> (autofilled).'};
+ $('#och').onclick=()=>{if(!ch)return;ch--;$('#och').textContent=`Change instructions (${ch})`;$('#oe').textContent=R(['Actually, our previous message was unnecessary.','New rule: type it with confidence.','We checked again. It was correct.'])};
+ $('#ov').onclick=()=>{const v=$('#oi').value.trim();if(v==='123456'){ach('Predictable');return toast('123456? Truly the lock-picker’s favourite.')}
+  if(v===code){$('#oe').textContent='Your OTP is correct. Your confidence is questionable.';done();later(next,1400)}else{fail();$('#oe').textContent=`Mismatch: you typed ${v.length} digits, expected 6 matching “${code}”.`}}};
+const queue=()=>{set(`<h2>Waiting room</h2><div class="otp" id="qn" style="font-size:20px;letter-spacing:0">…</div><div class="bar"><i id="qb"></i></div>`);
+ const L=['Your request is currently number 1 in the queue.','Your request is number 47.','Someone has submitted a request to verify your request.','Queue moved. Backwards. Briefly.','Good news: 3 people ahead. Bad news: they are slow.'];L.forEach((t,i)=>later(()=>{$('#qn').textContent=t;$('#qb').style.width=(i+1)*20+'%';rage(1)},i*900));later(()=>{done();next()},L.length*900+400)};
+const confirm_=()=>{const D=[['Are you sure you want to continue?','YES','ABSOLUTELY YES'],['Are you REALLY sure?','YES','I HAVE NO LIFE'],['Last confirmation.','CONFIRM','CONFIRM HARDER'],['Okay, we believe you. Probably.','OK','FINE']];let i=0;
+ const show=()=>{const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.innerHTML=`<div class="card"><h2>${D[i][0]}</h2><div class="row"><button class="btn">${D[i][1]}</button><button class="btn alt">${D[i][2]}</button></div></div>`;document.body.append(m);m.querySelectorAll('button').forEach(b=>b.onclick=()=>{m.remove();rage(3);if(++i<D.length)show();else{done();next()}});m.querySelector('button').focus()};
+ set(`<h2>Final review</h2><p>A few confirmations stand between you and your account.</p>`);show()};
+const human=()=>{const O=[['Believe them.','Ah, a person of faith.'],['Assign the task to yourself.','Leadership material. Also tired.'],['Cry internally.','Valid. Quietly valid.'],['Send a follow-up message.','Seen at 11:58 PM. No reply.']];
+ set(`<h2>Prove that you're human</h2><p>What would you do if your group member said “I'll complete it tonight”?</p><div class="grid">${O.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join('')}</div><div class="msg" id="hm">There is no right answer. This is not a personality test.</div>`);
+ document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{$('#hm').textContent=O[o.dataset.i][1];document.querySelectorAll('.opt').forEach(x=>x.disabled=true);done();later(next,1800)})};
+const dot=()=>{let n=0;set(`<h2>Cursor calibration (chaos)</h2><p>Tap the dot 3 times.</p><div id="arena"><button class="btn" id="dt" style="padding:10px 16px;min-width:44px">●</button></div>`);
+ const b=$('#dt');b.onclick=()=>{n++;rage(2);if(n>=3){done();next()}else if(!rm()){b.style.left=(10+Math.random()*80)+'%';b.style.top=(15+Math.random()*70)+'%'}}};
+const boss=()=>{confetti();set(`<h1>FINAL VERIFICATION SUCCESSFUL.</h1>`);later(()=>{set(`<h1>WAIT.</h1><p>Please verify that you successfully completed the previous verification.</p>`);later(()=>{set(`<h2>What was the first thing we asked you to verify?</h2><div class="grid">${['Your existence','Your Wi-Fi speed','Your favourite snack'].map(x=>`<button class="opt">${x}</button>`).join('')}</div><div class="msg" id="bmsg"></div>`);
+  document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(o.textContent==='Your existence'){say('I never doubted you. Okay, maybe I did.');done();next()}else{fail();$('#bmsg').textContent='Scroll back in your memory: it started with the progress bar. “Verifying your existence…”'}})},1500)},1800)};
+function confetti(){if(rm())return;for(let i=0;i<50;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=R(['#0b6b57','#e4572e','#f2b705','#3fc3a0']);c.style.animationDelay=Math.random()*.6+'s';document.body.append(c);setTimeout(()=>c.remove(),3200)}}
+const VER=['Humanity confirmed. Sanity questionable.','Your patience has officially left the chat.','Congratulations. You are now qualified to manage college group projects.','Even our security system is tired of you.'];
+const result=()=>{S.unlockedChaos=true;const secs=Math.round((Date.now()-S.t0)/1000),v=VER[S.rage%4];
+ const info={name:S.name,att:S.att,done:S.done,secs,rage:S.rage,ach:[...S.ach],v};
+ set(`<h2>Certificate unlocked</h2><canvas id="cv" width="800" height="560"></canvas><div class="row"><button class="btn" id="dl">Download certificate</button><button class="btn alt" id="sh">Share result</button><button class="btn alt" id="pa">Play again</button><button class="btn alt" id="ch">${S.chaos?'Chaos mode is ON':'Unlock Chaos Mode'}</button></div><div class="msg" id="rm"></div>`);
+ const c=$('#cv').getContext('2d');c.fillStyle='#f6f1e4';c.fillRect(0,0,800,560);c.strokeStyle='#0b6b57';c.lineWidth=8;c.strokeRect(20,20,760,520);c.strokeStyle='#e4572e';c.lineWidth=2;c.strokeRect(36,36,728,488);c.fillStyle='#14231f';c.textAlign='center';
+ const T=(t,y,f)=>{c.font=f;c.fillText(t,400,y)};T('OFFICIAL CERTIFICATE OF SURVIVAL',100,'bold 38px Georgia');T('Awarded to',150,'20px Georgia');T(info.name,215,'bold 52px Georgia');T('for successfully surviving',260,'20px Georgia');T('THE OTP FROM HELL',305,'bold 32px Georgia');
+ T(`Attempts: ${info.att}   Challenges: ${info.done}   Time: ${secs}s   Rage: ${info.rage}%`,355,'18px system-ui');T('Achievements: '+(info.ach.join(', ')||'none (suspicious)'),390,'16px system-ui');T('“'+v+'”',460,'italic 21px Georgia');T('Vaultline Department of Unnecessary Complications',510,'13px system-ui');
+ $('#dl').onclick=()=>{const a=document.createElement('a');a.href=$('#cv').toDataURL('image/png');a.download='otp-survival-certificate.png';a.click()};
+ $('#sh').onclick=async()=>{const t=`I survived THE OTP FROM HELL in ${secs}s with ${info.att} failed attempts and ${info.rage}% rage. "${v}"`;try{navigator.share?await navigator.share({text:t}):(await navigator.clipboard.writeText(t),$('#rm').textContent='Result copied to clipboard.')}catch(e){$('#rm').textContent=t}};
+ const reset=chaos=>{clearT();Object.assign(S,{att:0,fails:0,rage:0,done:0,t0:Date.now(),stage:0,chaos:chaos});S.ach=new Set([...S.ach].filter(a=>a==='Predictable'));rage(0);evt();go()};
+ $('#pa').onclick=()=>reset(false);$('#ch').onclick=()=>{ach('Chaos Unlocked');say('You asked for this.');reset(true)}};
+const stages=()=>[welcome,progress,button,captcha,otp,queue,confirm_,human,...(S.chaos?[dot]:[]),boss,result];
+function go(){clearT();const f=stages()[S.stage];f()}
+function next(){S.stage++;go()}
+/* events, bot, settings, eggs */
+const EV=['SECURITY ALERT: Excessive determination detected.','Your mouse movements are under investigation.','An intern has been assigned to monitor your patience.','Your browser has requested emotional support.','Verification department is currently on lunch break.','Your application has been forwarded to the department of unnecessary complications.'];
+let evTimer;function evt(){clearInterval(evTimer);evTimer=setInterval(()=>{if(S.stage>0){toast(R(EV));rage(S.chaos?2:1)}},S.chaos?7000:16000)}
+const BO=[['Why am I here?',"Compliance. Mostly vibes."],['Is this secure?','Very. Also annoying.'],['Skip please',"Denied. Try ‘continue (probably)’."],['I give up',"Have you tried not giving up?"]];
+$('#botopts').innerHTML=BO.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('');
+$('#botopts').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const p=document.createElement('p');p.className='me';p.textContent=BO[i][0];$('#botlog').append(p);say(BO[i][1]+(S.chaos?' (Chaos mode makes me meaner.)':''))};
+$('#bothead').onclick=()=>$('#bot').classList.toggle('min');
+$('#shield').onclick=()=>{if(++S.shield===5){ach('Shield Whisperer');toast('Secret: the shield is purely decorative.')}};
+$('#logo').onclick=()=>{if(++S.logo===7){ach('Dev Commentary');toast('Dev: “I built this at 2 AM. Please be kind.”')}};
+$('#gear').onclick=()=>{const m=document.createElement('div');m.className='modal';const O=[['Enable extra verification',"Extra verification enabled. (Just kidding. You’re fine.)"],['Enable unnecessary notifications','Notifications are already unnecessary.'],['Increase CAPTCHA difficulty','Difficulty unchanged. Pride increased.'],['Enable dramatic mode','Dramatic mode: ON. ✨'],['Enable suspicious cursor detection','Your cursor is now classified as “suspect”.'],['Reduce motion','Motion reduced.']];
+ m.innerHTML=`<div class="card" role="dialog"><h2>Settings</h2>${O.map((o,i)=>`<label class="sw">${o[0]}<input type="checkbox" data-i="${i}" style="width:auto"></label>`).join('')}<div class="row"><button class="btn" id="cl">Close</button></div></div>`;document.body.append(m);
+ m.querySelectorAll('input').forEach(c=>c.onchange=()=>{if(!c.checked)return;toast(O[c.dataset.i][1]);if(c.dataset.i==3)S.dramatic=true;if(c.dataset.i==5)document.body.classList.add('reduce')});
+ $('#cl').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.body.classList.add('reduce');
+evt();go();
+</script>
+</body>
+</html>
